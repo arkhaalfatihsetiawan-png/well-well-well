@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduVerse - Belajar, Hafalan & Gamifikasi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            
+            /* Rarity Colors */
+            --common: #94a3b8;
+            --rare: #3b82f6;
+            --epic: #a855f7;
+            --legendary: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            padding-bottom: 80px; /* Space for music player */
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: calc(100vh - 70px);
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 32px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 24px 32px;
+            max-width: 1200px;
+        }
+
+        /* Top Header Stats */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 16px 24px;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .user-profile-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mini-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #eef2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+            border: 3px solid var(--common);
+        }
+
+        .mini-accessory {
+            position: absolute;
+            top: -8px;
+            right: -6px;
+            font-size: 1rem;
+        }
+
+        .stats-group {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .streak-badge { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+        .coin-badge { background: #fefce8; color: #ca8a04; border: 1px solid #fef08a; }
+        .gem-badge { background: #f3e8ff; color: #9333ea; border: 1px solid #e9d5ff; }
+
+        /* Sections */
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Grid Layouts */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Juz 30 Styling */
+        .surah-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .ayah-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .ayah-box.playing {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            font-size: 2rem;
+            text-align: right;
+            line-height: 2.2;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+
+        .latin-text { font-style: italic; color: var(--primary); margin-bottom: 6px; font-size: 0.95rem; }
+        .translation-text { color: var(--text-muted); font-size: 0.9rem; }
+        .blurred { filter: blur(6px); user-select: none; transition: filter 0.3s; }
+
+        /* Math Quiz Styling */
+        .math-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            padding: 30px;
+            background: #eef2ff;
+            color: var(--primary);
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+
+        .math-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        /* Quests Styling */
+        .quest-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .quest-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            gap: 16px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+
+        /* Gacha & Inventory Styling */
+        .gacha-banner {
+            background: linear-gradient(135deg, #4f46e5, #9333ea);
+            color: white;
+            border-radius: 20px;
+            padding: 32px;
+            text-align: center;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-stage {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .stage-accessory {
+            position: absolute;
+            top: -15px;
+            right: -10px;
+            font-size: 2.2rem;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .item-card {
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .item-card:hover { transform: translateY(-4px); }
+        .item-card.equipped { background: #f0fdf4; border-color: var(--secondary); }
+
+        .rarity-tag {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: white;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .rarity-Common { background: var(--common); }
+        .rarity-Rare { background: var(--rare); }
+        .rarity-Epic { background: var(--epic); }
+        .rarity-Legendary { background: var(--legendary); }
+
+        .border-Common { border-color: var(--common) !important; }
+        .border-Rare { border-color: var(--rare) !important; }
+        .border-Epic { border-color: var(--epic) !important; }
+        .border-Legendary { border-color: var(--legendary) !important; }
+
+        /* Persistent Bottom Music Player */
+        .music-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: #1e293b;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            z-index: 200;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
+        }
+
+        .track-info { display: flex; align-items: center; gap: 12px; }
+        .music-controls { display: flex; align-items: center; gap: 16px; }
+        .music-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .music-btn:hover { background: var(--primary); }
+
+        /* Modal Gacha Result */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 240px;
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 16px; }
+            .mobile-toggle { display: block !important; }
+            .music-player { padding: 0 16px; }
+            .track-desc { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-graduation-cap"></i> EduVerse
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="switchTab('dashboard', this)">
+                <i class="fa-solid fa-house"></i> Beranda
+            </li>
+            <li class="nav-item" onclick="switchTab('quran', this)">
+                <i class="fa-solid fa-book-quran"></i> Hafalan Juz 30
+            </li>
+            <li class="nav-item" onclick="switchTab('math', this)">
+                <i class="fa-solid fa-calculator"></i> Latihan Matematika
+            </li>
+            <li class="nav-item" onclick="switchTab('quests', this)">
+                <i class="fa-solid fa-scroll"></i> Misi & Hadiah
+            </li>
+            <li class="nav-item" onclick="switchTab('gacha', this)">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Gacha & Avatar
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="btn btn-outline mobile-toggle" style="display: none;" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="user-profile-mini">
+                    <div class="mini-avatar" id="header-avatar-box">
+                        <span id="header-avatar">🧑‍🎓</span>
+                        <span class="mini-accessory" id="header-accessory"></span>
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 1rem;">Pelajar Hebat</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);" id="header-title">Pemula Rajin</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-group">
+                <div class="stat-badge streak-badge" title="Login & belajar setiap hari!">
+                    <i class="fa-solid fa-fire"></i> <span id="streak-count">1</span> Hari
+                </div>
+                <div class="stat-badge coin-badge">
+                    <i class="fa-solid fa-coins"></i> <span id="coin-count">200</span>
+                </div>
+                <div class="stat-badge gem-badge">
+                    <i class="fa-solid fa-gem"></i> <span id="gem-count">5</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECTION 1: DASHBOARD -->
+        <section id="dashboard" class="section active">
+            <h2 class="section-title">👋 Selamat Datang di EduVerse!</h2>
+            <div class="grid-3" style="margin-bottom: 24px;">
+                <div class="card">
+                    <div style="color: var(--primary); font-size: 1.8rem; margin-bottom: 10px;"><i class="fa-solid fa-book-quran"></i></div>
+                    <h3>Hafalan Juz 30</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 8px 0 16px;">Dengarkan murottal per ayat dan uji hafalanmu dengan mode sembunyi ayat.</p>
+                    <button class="btn btn-primary" onclick="switchTab('quran')">Mulai Menghafal</button>
+                </div>
+                <div class="card">
+                    <div style="color: var(--secondary); font-size: 1.8rem; margin-bottom: 10px;"><i class="fa-solid fa-square-root-variable"></i></div>
+                    <h3>Asah Otak Matematika</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 8px 0 16px;">Selesaikan soal berhitung cepat untuk mengumpulkan koin dan menyelesaikan misi.</p>
+                    <button class="btn btn-secondary" onclick="switchTab('math')">Latihan Soal</button>
+                </div>
+                <div class="card">
+                    <div style="color: var(--accent); font-size: 1.8rem; margin-bottom: 10px;"><i class="fa-solid fa-gift"></i></div>
+                    <h3>Gacha Avatar & Aksesoris</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 8px 0 16px;">Tukarkan koinmu untuk mendapatkan karakter Legendary dan aksesoris keren!</p>
+                    <button class="btn btn-accent" onclick="switchTab('gacha')">Buka Gacha</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 12px;">🔥 Status Streak Harian</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 16px;">Pertahankan <em>streak</em> belajarmu setiap hari untuk mendapatkan bonus koin ekstra!</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;" id="streak-days-visual">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HAFALAN JUZ 30 -->
+        <section id="quran" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+                <h2 class="section-title" style="margin-bottom: 0;">📖 Hafalan Juz 30</h2>
+                <button class="btn btn-outline" id="toggle-blur-btn" onclick="toggleHafalanMode()">
+                    <i class="fa-solid fa-eye-slash"></i> Mode Uji Hafalan (Sembunyikan Ayat)
+                </button>
+            </div>
+
+            <div class="surah-selector" id="surah-buttons">
+                <!-- Generated by JS -->
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px;">
+                    <div>
+                        <h3 id="current-surah-name">Surah Al-Ikhlas</h3>
+                        <span style="font-size: 0.85rem; color: var(--text-muted);" id="current-surah-info">4 Ayat • Makkiyah</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="markSurahMemorized()">
+                        <i class="fa-solid fa-check-circle"></i> Tandai Sudah Hafal (+30 Koin)
+                    </button>
+                </div>
+                <div id="ayah-list">
+                    <!-- Ayat loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: LATIHAN MATEMATIKA -->
+        <section id="math" class="section">
+            <h2 class="section-title">🧮 Latihan Matematika Cepat</h2>
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 600; color: var(--text-muted);">Tingkat: <select id="math-level" onchange="generateMathQuestion()" style="padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);">
+                        <option value="easy">Mudah (+ / -)</option>
+                        <option value="medium">Sedang (× / ÷)</option>
+                        <option value="hard">Sulit (Campuran)</option>
+                    </select></span>
+                    <span style="font-weight: 700; color: var(--secondary);">Skor Sesi: <span id="math-session-score">0</span></span>
+                </div>
+
+                <div class="math-display" id="math-question">12 + 8 = ?</div>
+
+                <div class="math-options" id="math-options">
+                    <!-- Options generated by JS -->
+                </div>
+                <p id="math-feedback" style="text-align: center; margin-top: 16px; font-weight: 700; min-height: 24px;"></p>
+            </div>
+        </section>
+
+        <!-- SECTION 4: MISI HARIAN & MINGGUAN -->
+        <section id="quests" class="section">
+            <h2 class="section-title">📜 Misi Harian & Mingguan</h2>
+            <div class="quest-tabs">
+                <button class="btn btn-primary" id="tab-daily-btn" onclick="switchQuestTab('daily')">Misi Harian (Reset Tiap Hari)</button>
+                <button class="btn btn-outline" id="tab-weekly-btn" onclick="switchQuestTab('weekly')">Misi Mingguan (Reset Senin)</button>
+            </div>
+
+            <div class="card">
+                <div id="quest-list-container">
+                    <!-- Quests rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: GACHA & AVATAR -->
+        <section id="gacha" class="section">
+            <h2 class="section-title">✨ Gacha Avatar & Aksesoris</h2>
+            
+            <div class="gacha-banner">
+                <div class="avatar-stage" id="stage-avatar-box">
+                    <span id="stage-avatar">🧑‍🎓</span>
+                    <span class="stage-accessory" id="stage-accessory"></span>
+                </div>
+                <h3 style="margin-bottom: 6px;">Koleksi Avatar & Aksesoris Eksklusif</h3>
+                <p style="opacity: 0.9; font-size: 0.9rem; margin-bottom: 20px;">
+                    Rate: Common (50%) • Rare (30%) • Epic (15%) • Legendary (5%)
+                </p>
+                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-accent" onclick="rollGacha('avatar')">
+                        <i class="fa-solid fa-user-astronaut"></i> Gacha Avatar (100 Koin)
+                    </button>
+                    <button class="btn btn-secondary" onclick="rollGacha('accessory')">
+                        <i class="fa-solid fa-hat-wizard"></i> Gacha Aksesoris (80 Koin)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3 style="margin-bottom: 16px;">🎭 Koleksi Avatar Kamu</h3>
+                    <div class="grid-3" id="inventory-avatars"></div>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 16px;">👑 Koleksi Aksesoris Kamu</h3>
+                    <div class="grid-3" id="inventory-accessories"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Persistent Music Player (Web Audio Synthesizer Lo-Fi / Ambient) -->
+    <div class="music-player">
+        <div class="track-info">
+            <div style="width: 40px; height: 40px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-music"></i>
+            </div>
+            <div>
+                <div style="font-weight: 700; font-size: 0.95rem;" id="music-title">Chill Study Beats (Synth)</div>
+                <div class="track-desc" style="font-size: 0.75rem; color: #94a3b8;">Audio Fokus Belajar • Bebas Gangguan</div>
+            </div>
+        </div>
+        <div class="music-controls">
+            <button class="music-btn" onclick="changeTrack(-1)" title="Sebelumnya"><i class="fa-solid fa-backward-step"></i></button>
+            <button class="music-btn" id="play-pause-music" onclick="toggleMusic()" style="background: var(--secondary); width: 46px; height: 46px;">
+                <i class="fa-solid fa-play"></i>
+            </button>
+            <button class="music-btn" onclick="changeTrack(1)" title="Berikutnya"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+    </div>
+
+    <!-- Modal Gacha Result -->
+    <div class="modal-overlay" id="gacha-modal">
+        <div class="modal-content">
+            <div id="gacha-result-rarity" class="rarity-tag rarity-Legendary">LEGENDARY</div>
+            <div style="font-size: 5rem; margin: 16px 0;" id="gacha-result-icon">👑</div>
+            <h3 id="gacha-result-name" style="margin-bottom: 8px;">Mahkota Raja Ilmu</h3>
+            <p id="gacha-result-desc" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Item baru telah ditambahkan ke koleksimu!</p>
+            <button class="btn btn-primary" style="width: 100%;" onclick="closeGachaModal()">Keren!</button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================
+           1. DATA & STATE MANAGEMENT (LOCALSTORAGE)
+           ========================================== */
+        const defaultState = {
+            coins: 250,
+            gems: 5,
+            streak: 1,
+            lastLoginDate: null,
+            lastDailyReset: null,
+            lastWeeklyReset: null,
+            equippedAvatar: { id: 'av1', name: 'Pelajar', icon: '🧑‍🎓', rarity: 'Common' },
+            equippedAccessory: null,
+            ownedAvatars: [
+                { id: 'av1', name: 'Pelajar', icon: '🧑‍🎓', rarity: 'Common' }
+            ],
+            ownedAccessories: [],
+            quests: {
+                daily: [
+                    { id: 'd1', title: 'Login & Belajar Hari Ini', target: 1, progress: 1, reward: 50, claimed: false },
+                    { id: 'd2', title: 'Jawab 5 Soal Matematika Benar', target: 5, progress: 0, reward: 80, claimed: false },
+                    { id: 'd3', title: 'Dengarkan 2 Ayat Juz 30', target: 2, progress: 0, reward: 60, claimed: false }
+                ],
+                weekly: [
+                    { id: 'w1', title: 'Jawab 25 Soal Matematika Benar', target: 25, progress: 0, reward: 300, claimed: false },
+                    { id: 'w2', title: 'Hafalkan 3 Surah Juz 30', target: 3, progress: 0, reward: 400, claimed: false },
+                    { id: 'w3', title: 'Lakukan 3 Kali Gacha', target: 3, progress: 0, reward: 250, claimed: false }
+                ]
+            }
+        };
+
+        let gameState = JSON.parse(localStorage.getItem('eduVerseState')) || defaultState;
+
+        function saveState() {
+            localStorage.setItem('eduVerseState', JSON.stringify(gameState));
+            updateUI();
+        }
+
+        /* ==========================================
+           2. STREAK & QUEST RESET SYSTEM
+           ========================================== */
+        function checkTimeAndResets() {
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+
+            // Hitung tanggal hari Senin minggu ini
+            const day = now.getDay();
+            const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+            const mondayStr = new Date(new Date().setDate(diff)).toISOString().split('T')[0];
+
+            // Cek Streak Harian
+            if (gameState.lastLoginDate !== todayStr) {
+                if (gameState.lastLoginDate) {
+                    const yesterday = new Date(now);
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    const yesterdayStr = yesterday.toISOString().split('T')[0];
+                    if (gameState.lastLoginDate === yesterdayStr) {
+                        gameState.streak += 1;
+                    } else {
+                        gameState.streak = 1; // Reset streak jika terlewat 1 hari
+                    }
+                }
+                gameState.lastLoginDate = todayStr;
+            }
+
+            // Reset Misi Harian
+            if (gameState.lastDailyReset !== todayStr) {
+                gameState.quests.daily.forEach(q => {
+                    q.progress = q.id === 'd1' ? 1 : 0;
+                    q.claimed = false;
+                });
+                gameState.lastDailyReset = todayStr;
+            }
+
+            // Reset Misi Mingguan
+            if (gameState.lastWeeklyReset !== mondayStr) {
+                gameState.quests.weekly.forEach(q => {
+                    q.progress = 0;
+                    q.claimed = false;
+                });
+                gameState.lastWeeklyReset = mondayStr;
+            }
+
+            saveState();
+        }
+
+        function addQuestProgress(questId, amount = 1) {
+            const allQuests = [...gameState.quests.daily, ...gameState.quests.weekly];
+            const quest = allQuests.find(q => q.id === questId);
+            if (quest && !quest.claimed) {
+                quest.progress = Math.min(quest.progress + amount, quest.target);
+                saveState();
+            }
+        }
+
+        function claimQuestReward(questId) {
+            const allQuests = [...gameState.quests.daily, ...gameState.quests.weekly];
+            const quest = allQuests.find(q => q.id === questId);
+            if (quest && quest.progress >= quest.target && !quest.claimed) {
+                quest.claimed = true;
+                gameState.coins += quest.reward;
+                saveState();
+                renderQuests(currentQuestTab);
+            }
+        }
+
+        /* ==========================================
+           3. HAFALAN JUZ 30 (DENGAN AUDIO API)
+           ========================================== */
+        const surahData = [
+            {
+                id: 112,
+                name: "Surah Al-Ikhlas",
+                info: "4 Ayat • Makkiyah",
+                ayahs: [
+                    { num: 1, arab: "قُلْ هُوَ اللّٰهُ اَحَدٌۚ", latin: "Qul huwallāhu aḥad", arti: "Katakanlah (Nabi Muhammad), 'Dialah Allah, Yang Maha Esa.'", audio: "https://everyayah.com/data/Alafasy_128kbps/112001.mp3" },
+                    { num: 2, arab: "اَللّٰهُ الصَّمَدُۚ", latin: "Allāhuṣ-ṣamad", arti: "Allah tempat meminta segala sesuatu.", audio: "https://everyayah.com/data/Alafasy_128kbps/112002.mp3" },
+                    { num: 3, arab: "لَمْ يَلِدْ وَلَمْ يُوْلَدْۙ", latin: "Lam yalid wa lam yūlad", arti: "(Allah) tidak beranak dan tidak pula diperanakkan.", audio: "https://everyayah.com/data/Alafasy_128kbps/112003.mp3" },
+                    { num: 4, arab: "وَلَمْ يَكُنْ لَّهٗ كُفُوًا اَحَدٌ", latin: "Wa lam yakul lahū kufuwan aḥad", arti: "Serta tidak ada sesuatu pun yang setara dengan-Nya.", audio: "https://everyayah.com/data/Alafasy_128kbps/112004.mp3" }
+                ]
+            },
+            {
+                id: 113,
+                name: "Surah Al-Falaq",
+                info: "5 Ayat • Makkiyah",
+                ayahs: [
+                    { num: 1, arab: "قُلْ اَعُوْذُ بِرَبِّ الْفَلَقِۙ", latin: "Qul a'ūżu birabbil-falaq", arti: "Katakanlah, 'Aku berlindung kepada Tuhan yang menguasai subuh (fajar),'", audio: "https://everyayah.com/data/Alafasy_128kbps/113001.mp3" },
+                    { num: 2, arab: "مِنْ شَرِّ مَا خَلَقَۙ", latin: "Min syarri mā khalaq", arti: "dari kejahatan (makhluk yang) Dia ciptakan,", audio: "https://everyayah.com/data/Alafasy_128kbps/113002.mp3" },
+                    { num: 3, arab: "وَمِنْ شَرِّ غَاسِقٍ اِذَا وَقَبَۙ", latin: "Wa min syarri gāsiqin iżā waqab", arti: "dan dari kejahatan malam apabila telah gelap gulita,", audio: "https://everyayah.com/data/Alafasy_128kbps/113003.mp3" },
+                    { num: 4, arab: "وَمِنْ شَرِّ النَّفّٰثٰتِ فِى الْعُقَدِۙ", latin: "Wa min syarrin-naffāṡāti fil-'uqad", arti: "dan dari kejahatan (perempuan-perempuan) penyihir yang meniup pada buhul-buhul (talinya),", audio: "https://everyayah.com/data/Alafasy_128kbps/113004.mp3" },
+                    { num: 5, arab: "وَمِنْ شَرِّ حَاسِدٍ اِذَا حَسَدَ", latin: "Wa min syarri ḥāsidin iżā ḥasad", arti: "dan dari kejahatan orang yang dengki apabila dia dengki.'", audio: "https://everyayah.com/data/Alafasy_128kbps/113005.mp3" }
+                ]
+            },
+            {
+                id: 114,
+                name: "Surah An-Nas",
+                info: "6 Ayat • Makkiyah",
+                ayahs: [
+                    { num: 1, arab: "قُلْ اَعُوْذُ بِرَبِّ النَّاسِۙ", latin: "Qul a'ūżu birabbin-nās", arti: "Katakanlah, 'Aku berlindung kepada Tuhannya manusia,'", audio: "https://everyayah.com/data/Alafasy_128kbps/114001.mp3" },
+                    { num: 2, arab: "مَلِكِ النَّاسِۙ", latin: "Malikin-nās", arti: "Raja manusia,", audio: "https://everyayah.com/data/Alafasy_128kbps/114002.mp3" },
+                    { num: 3, arab: "اِلٰهِ النَّاسِۙ", latin: "Ilāhin-nās", arti: "sembahan manusia,", audio: "https://everyayah.com/data/Alafasy_128kbps/114003.mp3" },
+                    { num: 4, arab: "مِنْ شَرِّ الْوَسْوَاسِ ەۙ الْخَنَّاسِۖ", latin: "Min syarril-waswāsil-khannās", arti: "dari kejahatan (bisikan) setan yang bersembunyi,", audio: "https://everyayah.com/data/Alafasy_128kbps/114004.mp3" },
+                    { num: 5, arab: "الَّذِيْ يُوَسْوِسُ فِيْ صُدُوْرِ النَّاسِۙ", latin: "Allażī yuwaswisu fī ṣudūrin-nās", arti: "yang membisikkan (kejahatan) ke dalam dada manusia,", audio: "https://everyayah.com/data/Alafasy_128kbps/114005.mp3" },
+                    { num: 6, arab: "مِنَ الْجِنَّةِ وَالنَّاسِ", latin: "Minal-jinnati wan-nās", arti: "dari (golongan) jin dan manusia.'", audio: "https://everyayah.com/data/Alafasy_128kbps/114006.mp3" }
+                ]
+            }
+        ];
+
+        let currentSurahIndex = 0;
+        let isHafalanBlurred = false;
+        let quranAudio = new Audio();
+
+        function initQuran() {
+            const btnContainer = document.getElementById('surah-buttons');
+            btnContainer.innerHTML = surahData.map((s, idx) => `
+                <button class="btn ${idx === 0 ? 'btn-primary' : 'btn-outline'}" onclick="selectSurah(${idx}, this)">
+                    ${s.name}
+                </button>
+            `).join('');
+            renderSurah(0);
+        }
+
+        function selectSurah(index, btnEl) {
+            currentSurahIndex = index;
+            document.querySelectorAll('#surah-buttons .btn').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-outline');
+            });
+            btnEl.classList.remove('btn-outline');
+            btnEl.classList.add('btn-primary');
+            renderSurah(index);
+        }
+
+        function renderSurah(index) {
+            const surah = surahData[index];
+            document.getElementById('current-surah-name').innerText = surah.name;
+            document.getElementById('current-surah-info').innerText = surah.info;
+
+            const list = document.getElementById('ayah-list');
+            list.innerHTML = surah.ayahs.map((a, i) => `
+                <div class="ayah-box" id="ayah-box-${i}">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="background: var(--primary); color: white; padding: 2px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700;">Ayat ${a.num}</span>
+                        <button class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;" onclick="playAyahAudio('${a.audio}', ${i})">
+                            <i class="fa-solid fa-volume-high"></i> Dengarkan
+                        </button>
+                    </div>
+                    <div class="arabic-text ${isHafalanBlurred ? 'blurred' : ''}">${a.arab}</div>
+                    <div class="latin-text ${isHafalanBlurred ? 'blurred' : ''}">${a.latin}</div>
+                    <div class="translation-text">${a.arti}</div>
+                </div>
+            `).join('');
+        }
+
+        function playAyahAudio(url, index) {
+            document.querySelectorAll('.ayah-box').forEach(el => el.classList.remove('playing'));
+            const box = document.getElementById(`ayah-box-${index}`);
+            if(box) box.classList.add('playing');
+
+            quranAudio.src = url;
+            quranAudio.play();
+            addQuestProgress('d3', 1); // Progres misi harian dengarkan ayat
+        }
+
+        function toggleHafalanMode() {
+            isHafalanBlurred = !isHafalanBlurred;
+            const btn = document.getElementById('toggle-blur-btn');
+            btn.innerHTML = isHafalanBlurred 
+                ? '<i class="fa-solid fa-eye"></i> Tampilkan Ayat' 
+                : '<i class="fa-solid fa-eye-slash"></i> Mode Uji Hafalan (Sembunyikan Ayat)';
+            renderSurah(currentSurahIndex);
+        }
+
+        function markSurahMemorized() {
+            gameState.coins += 30;
+            addQuestProgress('w2', 1); // Progres misi mingguan hafal surah
+            saveState();
+            alert("Alhamdulillah! Kamu mendapatkan +30 Koin atas hafalanmu!");
+        }
+
+        /* ==========================================
+           4. LATIHAN MATEMATIKA
+           ========================================== */
+        let currentMathAnswer = 0;
+        let mathSessionScore = 0;
+
+        function generateMathQuestion() {
+            const level = document.getElementById('math-level').value;
+            let a, b, op, ans;
+
+            if (level === 'easy') {
+                a = Math.floor(Math.random() * 20) + 1;
+                b = Math.floor(Math.random() * 20) + 1;
+                op = Math.random() > 0.5 ? '+' : '-';
+                if (op === '-' && a < b) [a, b] = [b, a];
+                ans = op === '+' ? a + b : a - b;
+            } else if (level === 'medium') {
+                a = Math.floor(Math.random() * 12) + 2;
+                b = Math.floor(Math.random() * 12) + 2;
+                if (Math.random() > 0.5) {
+                    op = '×';
+                    ans = a * b;
+                } else {
+                    op = '÷';
+                    ans = a;
+                    a = a * b;
+                }
+            } else {
+                a = Math.floor(Math.random() * 15) + 5;
+                b = Math.floor(Math.random() * 10) + 2;
+                const c = Math.floor(Math.random() * 10) + 1;
+                op = `(${a} × ${b}) + ${c}`;
+                ans = (a * b) + c;
+            }
+
+            currentMathAnswer = ans;
+            document.getElementById('math-question').innerText = level === 'hard' ? `${op} = ?` : `${a} ${op} ${b} = ?`;
+
+            // Generate 4 pilihan jawaban
+            let options = new Set([ans]);
+            while (options.size < 4) {
+                let offset = Math.floor(Math.random() * 10) - 5;
+                if (offset !== 0 && ans + offset >= 0) options.add(ans + offset);
+            }
+
+            const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+            document.getElementById('math-options').innerHTML = shuffled.map(opt => `
+                <button class="btn btn-outline" style="font-size: 1.2rem; padding: 16px;" onclick="checkMathAnswer(${opt})">${opt}</button>
+            `).join('');
+        }
+
+        function checkMathAnswer(selected) {
+            const feedback = document.getElementById('math-feedback');
+            if (selected === currentMathAnswer) {
+                mathSessionScore += 10;
+                gameState.coins += 10;
+                document.getElementById('math-session-score').innerText = mathSessionScore;
+                feedback.style.color = 'var(--secondary)';
+                feedback.innerText = '✅ Benar! +10 Koin';
+                
+                addQuestProgress('d2', 1); // Misi harian MTK
+                addQuestProgress('w1', 1); // Misi mingguan MTK
+                saveState();
+                setTimeout(() => {
+                    feedback.innerText = '';
+                    generateMathQuestion();
+                }, 700);
+            } else {
+                feedback.style.color = '#ef4444';
+                feedback.innerText = '❌ Kurang tepat, coba lagi!';
+            }
+        }
+
+        /* ==========================================
+           5. GACHA SYSTEM (AVATAR & AKSESORIS)
+           ========================================== */
+        const gachaPool = {
+            avatar: [
+                { id: 'av1', name: 'Pelajar', icon: '🧑‍🎓', rarity: 'Common' },
+                { id: 'av2', name: 'Kucing Pintar', icon: '🐱', rarity: 'Common' },
+                { id: 'av3', name: 'Robot Cerdas', icon: '🤖', rarity: 'Rare' },
+                { id: 'av4', name: 'Rubah Jenius', icon: '🦊', rarity: 'Rare' },
+                { id: 'av5', name: 'Penyihir Ilmu', icon: '🧙‍♂️', rarity: 'Epic' },
+                { id: 'av6', name: 'Astronot Galaksi', icon: '👨‍🚀', rarity: 'Epic' },
+                { id: 'av7', name: 'Naga Legendaris', icon: '🐉', rarity: 'Legendary' },
+                { id: 'av8', name: 'Phoenix Emas', icon: '🦅', rarity: 'Legendary' }
+            ],
+            accessory: [
+                { id: 'ac1', name: 'Kacamata Baca', icon: '👓', rarity: 'Common' },
+                { id: 'ac2', name: 'Topi Wisuda', icon: '🎓', rarity: 'Common' },
+                { id: 'ac3', name: 'Headphone Fokus', icon: '🎧', rarity: 'Rare' },
+                { id: 'ac4', name: 'Bintang Kejora', icon: '⭐', rarity: 'Rare' },
+                { id: 'ac5', name: 'Api Semangat', icon: '🔥', rarity: 'Epic' },
+                { id: 'ac6', name: 'Berlian Abadi', icon: '💎', rarity: 'Epic' },
+                { id: 'ac7', name: 'Mahkota Raja', icon: '👑', rarity: 'Legendary' },
+                { id: 'ac8', name: 'Halo Malaikat', icon: '😇', rarity: 'Legendary' }
+            ]
+        };
+
+        function rollGacha(type) {
+            const cost = type === 'avatar' ? 100 : 80;
+            if (gameState.coins < cost) {
+                alert("Koin tidak cukup! Selesaikan misi atau latihan soal untuk mendapatkan koin.");
+                return;
+            }
+
+            gameState.coins -= cost;
+            addQuestProgress('w3', 1); // Misi mingguan Gacha
+
+            // Penentuan Rarity berdasarkan probabilitas
+            const rand = Math.random() * 100;
+            let chosenRarity = 'Common';
+            if (rand < 5) chosenRarity = 'Legendary';       // 5%
+            else if (rand < 20) chosenRarity = 'Epic';       // 15%
+            else if (rand < 50) chosenRarity = 'Rare';       // 30%
+            else chosenRarity = 'Common';                    // 50%
+
+            const candidates = gachaPool[type].filter(item => item.rarity === chosenRarity);
+            const wonItem = candidates[Math.floor(Math.random() * candidates.length)];
+
+            // Simpan ke inventory jika belum punya
+            const targetList = type === 'avatar' ? gameState.ownedAvatars : gameState.ownedAccessories;
+            const alreadyOwned = targetList.some(i => i.id === wonItem.id);
+            
+            if (!alreadyOwned) {
+                targetList.push(wonItem);
+            } else {
+                gameState.coins += 30; // Refund koin jika duplikat
+            }
+
+            saveState();
+            showGachaModal(wonItem, alreadyOwned);
+        }
+
+        function showGachaModal(item, isDuplicate) {
+            const rarityEl = document.getElementById('gacha-result-rarity');
+            rarityEl.innerText = item.rarity;
+            rarityEl.className = `rarity-tag rarity-${item.rarity}`;
+
+            document.getElementById('gacha-result-icon').innerText = item.icon;
+            document.getElementById('gacha-result-name').innerText = item.name;
+            document.getElementById('gacha-result-desc').innerText = isDuplicate 
+                ? "Kamu sudah memiliki item ini! Ditukar menjadi +30 Koin." 
+                : "Item baru berhasil didapatkan dan masuk ke koleksimu!";
+
+            document.getElementById('gacha-modal').style.display = 'flex';
+        }
+
+        function closeGachaModal() {
+            document.getElementById('gacha-modal').style.display = 'none';
+        }
+
+        function equipItem(type, id) {
+            if (type === 'avatar') {
+                const found = gameState.ownedAvatars.find(a => a.id === id);
+                if (found) gameState.equippedAvatar = found;
+            } else {
+                if (gameState.equippedAccessory && gameState.equippedAccessory.id === id) {
+                    gameState.equippedAccessory = null; // Lepas aksesoris jika diklik lagi
+                } else {
+                    const found = gameState.ownedAccessories.find(a => a.id === id);
+                    if (found) gameState.equippedAccessory = found;
+                }
+            }
+            saveState();
+        }
+
+        /* ==========================================
+           6. AUDIO MUSIK FOKUS (WEB AUDIO SYNTHESIZER)
+           ========================================== */
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicInterval = null;
+        let currentTrackIdx = 0;
+
+        const tracks = [
+            { name: "Chill Study Chord (Lo-Fi Synth)", notes: [261.63, 329.63, 392.00, 493.88], tempo: 800 },
+            { name: "Deep Focus Alpha Waves", notes: [220.00, 261.63, 329.63, 392.00], tempo: 1000 },
+            { name: "Peaceful Rain & Piano Tone", notes: [293.66, 349.23, 440.00, 523.25], tempo: 900 }
+        ];
+
+        function playSynthNote(freq) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.2);
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('play-pause-music');
+            if (isMusicPlaying) {
+                clearInterval(musicInterval);
+                isMusicPlaying = false;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+            } else {
+                isMusicPlaying = true;
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                let noteIdx = 0;
+                const track = tracks[currentTrackIdx];
+                playSynthNote(track.notes[0]);
+                musicInterval = setInterval(() => {
+                    noteIdx = (noteIdx + 1) % track.notes.length;
+                    playSynthNote(track.notes[noteIdx]);
+                }, track.tempo);
+            }
+        }
+
+        function changeTrack(dir) {
+            currentTrackIdx = (currentTrackIdx + dir + tracks.length) % tracks.length;
+            document.getElementById('music-title').innerText = tracks[currentTrackIdx].name;
+            if (isMusicPlaying) {
+                toggleMusic();
+                toggleMusic();
+            }
+        }
+
+        /* ==========================================
+           7. UI RENDERING & NAVIGATION
+           ========================================== */
+        let currentQuestTab = 'daily';
+
+        function switchTab(tabId, navEl) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            if (navEl) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                navEl.classList.add('active');
+            }
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function switchQuestTab(type) {
+            currentQuestTab = type;
+            document.getElementById('tab-daily-btn').className = type === 'daily' ? 'btn btn-primary' : 'btn btn-outline';
+            document.getElementById('tab-weekly-btn').className = type === 'weekly' ? 'btn btn-primary' : 'btn btn-outline';
+            renderQuests(type);
+        }
+
+        function renderQuests(type) {
+            const container = document.getElementById('quest-list-container');
+            const list = gameState.quests[type];
+
+            container.innerHTML = list.map(q => {
+                const percent = Math.min((q.progress / q.target) * 100, 100);
+                const isDone = q.progress >= q.target;
+
+                return `
+                    <div class="quest-item">
+                        <div style="flex: 1;">
+                            <div style="font-weight: 700;">${q.title}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted);">
+                                Progres: ${q.progress} / ${q.target} • Hadiah: <span style="color: #ca8a04; font-weight: 700;">+${q.reward} Koin</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width: ${percent}%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            ${q.claimed 
+                                ? `<button class="btn btn-outline" disabled>Selesai ✓</button>` 
+                                : `<button class="btn ${isDone ? 'btn-secondary' : 'btn-outline'}" ${!isDone ? 'disabled' : ''} onclick="claimQuestReward('${q.id}')">Klaim</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateUI() {
+            // Update Top Stats
+            document.getElementById('streak-count').innerText = gameState.streak;
+            document.getElementById('coin-count').innerText = gameState.coins;
+            document.getElementById('gem-count').innerText = gameState.gems;
+
+            // Update Avatar & Accessory di Header & Stage
+            const av = gameState.equippedAvatar;
+            const ac = gameState.equippedAccessory;
+
+            document.getElementById('header-avatar').innerText = av.icon;
+            document.getElementById('header-avatar-box').className = `mini-avatar border-${av.rarity}`;
+            document.getElementById('header-accessory').innerText = ac ? ac.icon : '';
+            document.getElementById('header-title').innerText = `${av.name} (${av.rarity})`;
+
+            document.getElementById('stage-avatar').innerText = av.icon;
+            document.getElementById('stage-avatar-box').className = `avatar-stage border-${av.rarity}`;
+            document.getElementById('stage-accessory').innerText = ac ? ac.icon : '';
+
+            // Render Streak Visual
+            const streakContainer = document.getElementById('streak-days-visual');
+            let streakHTML = '';
+            for (let i = 1; i <= 7; i++) {
+                const active = i <= (gameState.streak % 7 || 7);
+                streakHTML += `
+                    <div style="padding: 10px 16px; border-radius: 12px; text-align: center; border: 1px solid ${active ? '#ea580c' : 'var(--border)'}; background: ${active ? '#fff7ed' : 'white'};">
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Hari ${i}</div>
+                        <div style="font-size: 1.2rem; margin-top: 4px;">${active ? '🔥' : '⚪'}</div>
+                    </div>
+                `;
+            }
+            streakContainer.innerHTML = streakHTML;
+
+            // Render Inventory Avatars
+            document.getElementById('inventory-avatars').innerHTML = gameState.ownedAvatars.map(item => `
+                <div class="item-card border-${item.rarity} ${av.id === item.id ? 'equipped' : ''}" onclick="equipItem('avatar', '${item.id}')">
+                    <span class="rarity-tag rarity-${item.rarity}">${item.rarity}</span>
+                    <div style="font-size: 2.5rem; margin: 8px 0;">${item.icon}</div>
+                    <div style="font-weight: 700; font-size: 0.85rem;">${item.name}</div>
+                    <div style="font-size: 0.75rem; color: var(--secondary); margin-top: 4px;">${av.id === item.id ? 'Dipakai' : 'Klik Pakai'}</div>
+                </div>
+            `).join('');
+
+            // Render Inventory Accessories
+            const accContainer = document.getElementById('inventory-accessories');
+            if (gameState.ownedAccessories.length === 0) {
+                accContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem; grid-column: 1/-1;">Belum ada aksesoris. Coba Gacha di atas!</p>`;
+            } else {
+                accContainer.innerHTML = gameState.ownedAccessories.map(item => {
+                    const isEquipped = ac && ac.id === item.id;
+                    return `
+                        <div class="item-card border-${item.rarity} ${isEquipped ? 'equipped' : ''}" onclick="equipItem('accessory', '${item.id}')">
+                            <span class="rarity-tag rarity-${item.rarity}">${item.rarity}</span>
+                            <div style="font-size: 2.5rem; margin: 8px 0;">${item.icon}</div>
+                            <div style="font-weight: 700; font-size: 0.85rem;">${item.name}</div>
+                            <div style="font-size: 0.75rem; color: var(--secondary); margin-top: 4px;">${isEquipped ? 'Dipakai' : 'Klik Lepas/Pakai'}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderQuests(currentQuestTab);
+        }
+
+        // Jalankan inisialisasi saat halaman dimuat
+        window.onload = () => {
+            checkTimeAndResets();
+            initQuran();
+            generateMathQuestion();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
